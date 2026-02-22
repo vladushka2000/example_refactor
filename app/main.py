@@ -1,8 +1,13 @@
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from app.api.v1.api import router as api_router
 from app.core.database import engine, Base
+from app.refactor.api.v2.endpoints import router as refactor_api_router
+from app.refactor.di_containers import alchemy_di_container
+
+alchemy_di_container.AlchemyContainer()
 
 # Создаем таблицы (alembic будет делать это лучше, но для простоты)
 Base.metadata.create_all(bind=engine)
@@ -24,6 +29,7 @@ app.add_middleware(
 
 # Подключаем роутеры
 app.include_router(api_router)
+app.include_router(refactor_api_router)
 
 @app.get("/")
 def root():
